@@ -8,7 +8,8 @@ commented line by line.
 | `compose.yaml` | Docker Compose for any Linux server (host networking). |
 | `zimaos/compose.yaml` | The same for ZimaOS/CasaOS import; downloads the app code from the GitHub release. |
 | `Dockerfile` | `node:22-alpine` plus dnsmasq, 7-Zip and SYSLINUX. |
-| `app/server.js` | The web server: sign-in, pages, uploads, and the boot files for computers. Starts everything else. |
+| `app/server.js` | The web server: pages, uploads, and the boot files for computers. Starts everything else. |
+| `app/lib/signin.js` | Sign-in for the administrator: with the WebMail admin password (shared with the other home apps, with a 30-day offline fallback), or NetBoot's own password without WebMail. |
 | `app/lib/config.js` | Settings from environment variables; detects the server's network address. |
 | `app/lib/util.js` | HTML escaping, request reading, responses, password hashing, sessions and CSRF protection. |
 | `app/lib/store.js` | The settings file (`netherfield.json`) and the activity log. |

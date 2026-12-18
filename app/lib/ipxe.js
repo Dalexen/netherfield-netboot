@@ -9,6 +9,7 @@
 // Also writes the two small files injected into Windows Setup (install.bat
 // and winpeshl.ini) that connect to the shared folder and start Setup.
 // ============================================================================
+const config = require('./config');
 const store = require('./store');
 const images = require('./images');
 const bootfiles = require('./bootfiles');
@@ -74,7 +75,7 @@ function menuScript(server) {
 
   const L = [];
   L.push('#!ipxe');
-  L.push('# Netherfield NetBoot menu (generated; changes are made in the web page).');
+  L.push('# NetBoot menu (generated; changes are made in the web page).');
   L.push(`set server ${server}`);
   L.push(':start');
   L.push(`menu ${label(s.menuTitle)} - \${manufacturer} \${product}`);
@@ -154,8 +155,8 @@ function installBat(img, serverIp) {
   const bat = (v) => String(v).replace(/%/g, '%%');
   const L = [
     '@echo off',
-    'rem Written by Netherfield NetBoot.',
-    'title Netherfield NetBoot - Windows Setup',
+    'rem Written by NetBoot.',
+    `title ${config.APP_NAME} - Windows Setup`,
     'echo Starting the network...',
     'wpeinit',
   ];

@@ -1,6 +1,6 @@
 'use strict';
 // ============================================================================
-// config.js — every setting Netherfield NetBoot reads from its environment.
+// config.js — every setting NetBoot (codename Netherfield) reads from its environment.
 // All of them are optional; the defaults suit a Docker install that uses the
 // host's network (needed for network booting).
 // ============================================================================
@@ -33,7 +33,10 @@ function detectNetwork() {
 const net = detectNetwork();
 
 module.exports = {
-  APP_NAME: env('APP_NAME', 'Netherfield NetBoot'),     // name in the header and the boot menu
+  APP_NAME: env('APP_NAME', 'NetBoot'),                 // name in the header and the boot menu
+  // WebMail's address, for signing in with the WebMail admin password (e.g.
+  // http://192.168.12.147:8085). Empty = NetBoot has its own admin password.
+  WEBMAIL_URL: env('WEBMAIL_URL', ''),
   DATA_DIR: env('DATA_DIR', '/data'),                    // settings, boot programs, dnsmasq files
   LIBRARY_DIR: env('LIBRARY_DIR', '/library'),           // isos/ (the images) and trees/ (files taken out of them)
   LIBRARY_HINT: env('LIBRARY_HINT', ''),                 // where that folder is on the host, shown in the pages (e.g. /DATA/NetBoot)

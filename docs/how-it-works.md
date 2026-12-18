@@ -1,4 +1,4 @@
-# How Netherfield NetBoot works
+# How NetBoot works (codename Netherfield)
 
 ## The boot chain
 
@@ -55,7 +55,9 @@ Ubuntu Desktop, more than the whole ISO. Installers that read from the server
 
 ## Who can download what
 
-- Pages and settings: only after signing in with the admin password.
+- Pages and settings: only after the administrator signs in (user name
+  `admin` and the WebMail admin password, or NetBoot's own password when
+  `WEBMAIL_URL` is empty; see `app/lib/signin.js`).
 - `/boot.ipxe`, `/files/…`, `/iso/…`, `/win/…`, `/wimboot`, `/memdisk`: no
   password (a starting computer can't sign in), but only for private network
   addresses (192.168.x.x, 10.x.x.x, 172.16–31.x.x, Tailscale's 100.64/10).
@@ -64,7 +66,8 @@ Ubuntu Desktop, more than the whole ISO. Installers that read from the server
 
 | Folder | Contents |
 | --- | --- |
-| `/data/netherfield.json` | Settings, image list, activity log, admin password hash. |
+| `/data/netherfield.json` | Settings, image list, activity log. |
+| `/data/signin.json` | Remembered sign-ins (hashes) and, without WebMail, the admin password hash. |
 | `/data/tftp/` | `undionly.kpxe`, `snponly.efi`, `ipxe.efi` (served by TFTP). Downloaded from boot.ipxe.org: `undionly.kpxe` from the top folder, the two UEFI programs from its `x86_64-efi/` folder. |
 | `/data/boot/` | `wimboot`, `memdisk` (served over HTTP). |
 | `/data/dnsmasq.conf` | Written by `lib/dhcp.js` on every start. |

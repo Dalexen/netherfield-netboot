@@ -1,9 +1,10 @@
 'use strict';
 // ============================================================================
-// server.js — Netherfield NetBoot's web server. One port (8086) does two jobs:
+// server.js — NetBoot's web server (codename Netherfield). One port (8086) does two jobs:
 //
-//   For people (password-protected): the pages to add ISO images, change the
-//   boot menu and settings, and see activity.
+//   For the administrator (signed in with the WebMail admin password, see
+//   lib/signin.js): the pages to add ISO images, change the boot menu and
+//   settings, and see activity.
 //
 //   For computers that are network-booting (no password, home network only):
 //   the boot menu script, the files taken out of each ISO, the ISOs
@@ -24,9 +25,15 @@ const dhcp = require('./lib/dhcp');
 const ipxe = require('./lib/ipxe');
 const views = require('./lib/views');
 const download = require('./lib/download');
+const signin = require('./lib/signin');
 
 const { html, json, send, redirect, esc } = util;
-const auth = util.makeAuth('nb_session'); // admin sessions and CSRF tokens
+// Sign-in with your WebMail account (admin only: NetBoot controls network booting).
+const auth = signin.create({
+  appName: config.APP_NAME, cookie: 'nb_session', dataDir: config.DATA_DIR,
+  webmailUrl: config.WEBMAIL_URL, adminOnly: true,
+  page: (title, inner) => views.signinPage(title, inner),
+});
 
 // ---------- Static files (theme, scripts, icon) ----------
 const PUBLIC = path.join(__dirname, 'public');
@@ -164,42 +171,12 @@ async function adminRoutes(req, res, url, ip) {
     return f;
   };
 
-  // ---- First visit: create the password ----
-  if (!s.admin) {
-    if (p === '/setup' && post) {
-      const f = await form();
-      const problem = util.passwordProblem(f.password) || (f.password !== f.confirm ? 'The two passwords don\'t match.' : null);
-      if (problem) return html(res, views.setupPage({ csrf, error: problem }), 400);
-      store.update((st) => { st.admin = util.scryptHash(f.password); });
-      store.logEvent('Created the admin password.');
-      util.withCookies(res, auth.start());
-      return redirect(res, '/');
-    }
-    return p === '/setup' ? html(res, views.setupPage({ csrf })) : redirect(res, '/setup');
-  }
-
-  // ---- Sign in / out ----
-  if (p === '/login') {
-    if (!post) return html(res, views.loginPage({ csrf }));
-    const f = await form();
-    if (util.rateLimited(ip)) return html(res, views.loginPage({ csrf, error: 'Too many tries. Wait five minutes and try again.' }), 429);
-    if (!util.scryptVerify(f.password || '', s.admin)) {
-      util.noteFailure(ip);
-      return html(res, views.loginPage({ csrf, error: 'That password isn\'t right.' }), 401);
-    }
-    util.withCookies(res, auth.start());
-    return redirect(res, '/');
-  }
-  if (!auth.signedIn(req)) {
-    if (p.startsWith('/api/')) return json(res, { error: 'Please sign in again.' }, 401);
-    return redirect(res, '/login');
-  }
-  if (p === '/logout' && post) {
-    await form();
-    util.withCookies(res, auth.end(req));
-    return redirect(res, '/login');
-  }
-  if (p === '/setup') return redirect(res, '/');
+  // ---- Sign in / out (lib/signin.js), then only the administrator gets further ----
+  if (await auth.handle(req, res, url)) return;
+  const who = auth.guard(req, res, url);
+  if (!who) return;
+  res.signinHeader = auth.headerHtml(who, csrf); // "Administrator · Sign out" in the header
+  if (p === '/setup' || p === '/login') return redirect(res, '/');
 
   const done = DONE[url.searchParams.get('done')] || '';
   const common = () => ({ csrf, settings: s.settings, svc: dhcp.status(), files: bootfiles.status() });

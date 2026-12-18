@@ -9,7 +9,7 @@ const { esc, fmtSize } = require('./util');
 const icons = require('./icons');
 const config = require('./config');
 
-const BRAND = config.APP_NAME;            // "Netherfield NetBoot"
+const BRAND = config.APP_NAME;            // "NetBoot" (Netherfield is only the codename)
 const LOGO = icons.logo('netboot');       // the glossy green disc orb
 
 // Logo + name, with the second word smaller ("Netherfield <small>NetBoot</small>").
@@ -50,6 +50,7 @@ function fmtTime(iso) {
 
 // ---------- Sign-in pages ----------
 
+// The sign-in page design; lib/signin.js fills in its forms (see signinPage below).
 function authShell(title, inner) {
   return page(title, `
 <div class="cl-signin-page">
@@ -61,29 +62,6 @@ function authShell(title, inner) {
   <div class="cl-signin-foot">Install operating systems over your network &middot; ${esc(BRAND)}</div>
 </div>`, { scripts: ['/auth.js'] });
 }
-// First visit: create the admin password.
-function setupPage({ csrf, error }) {
-  return authShell('Welcome to ' + BRAND, `
-<p>Create a password for this page. Anyone who has it can add, change and delete boot images.</p>
-${flash(error, 'error')}
-<form method="post" action="/setup" autocomplete="off">
-  <input type="hidden" name="csrf" value="${esc(csrf)}">
-  <label class="cl-field"><span>Password:</span><input name="password" type="password" autocomplete="new-password" minlength="10" required autofocus></label>
-  <label class="cl-field"><span>Retype password:</span><input name="confirm" type="password" autocomplete="new-password" minlength="10" required></label>
-  <p><button class="cl-btn cl-btn-primary" type="submit">Create</button></p>
-</form>`);
-}
-// Sign in.
-function loginPage({ csrf, error }) {
-  return authShell('Sign in', `
-${flash(error, 'error')}
-<form method="post" action="/login">
-  <input type="hidden" name="csrf" value="${esc(csrf)}">
-  <label class="cl-field"><span>Password:</span><input name="password" type="password" autocomplete="current-password" required autofocus></label>
-  <p><button class="cl-btn cl-btn-primary" type="submit">Sign in</button></p>
-</form>`);
-}
-
 // ---------- The main layout ----------
 
 // Header, navigation pane and content. `active` highlights the current section.
@@ -94,8 +72,8 @@ function shell(title, active, inner, csrf, { toolbar = '' } = {}) {
   <header class="cl-header">
     <a class="cl-brand" href="/">${brandHtml()}</a>
     <div class="cl-header-links">
+      <!--signin-->
       <a href="/help">Help</a>
-      <form method="post" action="/logout"><input type="hidden" name="csrf" value="${esc(csrf)}"><button type="submit">Sign out</button></form>
     </div>
   </header>
   ${toolbar ? `<div class="cl-toolbar">${toolbar}</div>` : ''}
@@ -398,4 +376,7 @@ function helpPage({ csrf }) {
 </div>`, csrf);
 }
 
-module.exports = { setupPage, loginPage, imagesPage, imagePage, addPage, settingsPage, activityPage, helpPage, statusCell };
+// The sign-in page design, used by lib/signin.js for its forms.
+const signinPage = (title, inner) => authShell(title, inner);
+
+module.exports = { signinPage, imagesPage, imagePage, addPage, settingsPage, activityPage, helpPage, statusCell };

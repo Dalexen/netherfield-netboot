@@ -1,5 +1,5 @@
 # =============================================================================
-# Netherfield NetBoot for ZimaOS / CasaOS.
+# NetBoot (codename Netherfield) for ZimaOS / CasaOS.
 # In the dashboard: App Store › Custom install (the "+" button) › Import, paste
 # this file, Install. The app downloads its own code from GitHub the first
 # time it starts.
@@ -28,16 +28,19 @@ services:
         apk add --no-cache syslinux >/dev/null 2>&1 || true
         # The version to install. Written out in full on each line below, because ZimaOS
         # expands "$" variables in this command a second time, which would blank them.
-        if [ "$$(cat /app/VERSION 2>/dev/null)" != "1.0.1" ]; then
-          echo "Installing Netherfield NetBoot 1.0.1"
+        if [ "$$(cat /app/VERSION 2>/dev/null)" != "1.1.0" ]; then
+          echo "Installing NetBoot 1.1.0"
           rm -rf /tmp/nb && mkdir -p /tmp/nb
-          wget -qO- "https://github.com/Dalexen/netherfield-netboot/archive/refs/tags/v1.0.1.tar.gz" | tar xz -C /tmp/nb
-          rm -rf /app/* && cp -r /tmp/nb/*/app/. /app/ && echo "1.0.1" > /app/VERSION
+          wget -qO- "https://github.com/Dalexen/netherfield-netboot/archive/refs/tags/v1.1.0.tar.gz" | tar xz -C /tmp/nb
+          rm -rf /app/* && cp -r /tmp/nb/*/app/. /app/ && echo "1.1.0" > /app/VERSION
         fi
         exec node server.js
     environment:
       TZ: UTC
       LIBRARY_HINT: /DATA/NetBoot
+      # Sign in with WebMail's admin password (user name "admin"). Change to
+      # your WebMail's address, or leave empty for a password just for NetBoot.
+      WEBMAIL_URL: ""
       # SERVER_IP: 192.168.1.10   # uncomment if the address is detected wrongly
     volumes:
       - type: bind
@@ -59,7 +62,7 @@ x-casaos:
   developer: Netherfield NetBoot contributors
   category: Utilities
   title:
-    en_us: Netherfield NetBoot
+    en_us: NetBoot
   tagline:
     en_us: Install operating systems over the network from ISO images
   description:

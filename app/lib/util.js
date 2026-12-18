@@ -62,6 +62,8 @@ function send(res, status, body, headers = {}) {
 }
 // Send an HTML page (never cached).
 function html(res, body, status = 200, headers = {}) {
+  // Pages leave <!--signin--> in their header for "name · Sign out" (set by the server).
+  if (res.signinHeader !== undefined) body = String(body).replace('<!--signin-->', res.signinHeader);
   send(res, status, body, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
 }
 // Send JSON.

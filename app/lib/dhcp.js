@@ -37,7 +37,7 @@ function configText() {
   const ip = config.SERVER_IP;                                   // this server
   const menuUrl = `http://${ip}:${config.WEB_PORT}/boot.ipxe`;  // the boot menu iPXE will load
   const lines = [
-    '# Written by Netherfield NetBoot. Changes here are overwritten.',
+    '# Written by NetBoot. Changes here are overwritten.',
     'port=0',                                   // no DNS service: only DHCP (proxy) and TFTP
     `interface=${config.INTERFACE}`,            // the home-network card
     'bind-dynamic',                             // listen only there, even if it appears later

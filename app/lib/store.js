@@ -34,6 +34,8 @@ function load() {
   try {
     const saved = JSON.parse(fs.readFileSync(FILE, 'utf8'));
     state = { ...d, ...saved, settings: { ...d.settings, ...(saved.settings || {}) } };
+    // Version 1.0 used the codename as the boot menu's title; show the plain name instead.
+    if (state.settings.menuTitle === 'Netherfield NetBoot') state.settings.menuTitle = config.APP_NAME;
   } catch {
     state = d; // no file yet (first start) or unreadable
   }

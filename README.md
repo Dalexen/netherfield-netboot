@@ -1,6 +1,6 @@
 # Netherfield NetBoot
 
-Install operating systems over your home network, **without a USB stick**.
+**NetBoot** (codename Netherfield) installs operating systems over your home network, **without a USB stick**.
 Upload ISO images in a web page; any computer on the same network can then
 start from the network and pick one from a menu.
 
@@ -9,7 +9,8 @@ start from the network and pick one from a menu.
 - **Works beside your router.** It answers only the "network boot" part of the request ("proxy DHCP"), so you don't change any router settings and it never hands out addresses.
 - **BIOS and UEFI** computers, 64-bit x86.
 - Optional **netboot.xyz** entry for installers straight from the internet.
-- A classic late-2000s look (the "Classic Live" theme shared with [Pemberley WebMail](https://github.com/Dalexen/pemberley-webmail)).
+- **One admin password for your home apps:** sign in as `admin` with the [WebMail](https://github.com/Dalexen/pemberley-webmail) admin password (or give NetBoot its own password if you don't run WebMail).
+- A classic late-2000s look (the "Classic Live" theme shared with [WebMail](https://github.com/Dalexen/pemberley-webmail), [Arcade](https://github.com/Dalexen/rosings-arcade), [Podcasts](https://github.com/Dalexen/longbourn-podcasts), [Wiki](https://github.com/Dalexen/lambton-wiki) and [Network](https://github.com/Dalexen/meryton-network)).
 - Plain Node.js with no npm packages; every line is commented.
 
 ## How it works
@@ -43,12 +44,22 @@ cd netherfield-netboot
 docker compose up -d
 ```
 
-Open `http://<server>:8086`, create a password, and add an image.
+Open `http://<server>:8086`, create the admin password (or, with `WEBMAIL_URL` set, sign in as `admin` with the WebMail admin password), and add an image.
 
 ## Install on ZimaOS or CasaOS
 
-App Store › Custom install › **Import**, paste [zimaos/compose.yaml](zimaos/compose.yaml), Install.
+App Store › Custom install › **Import**, paste [zimaos/compose.yaml](zimaos/compose.yaml), set
+`WEBMAIL_URL` to your WebMail's address (or leave it empty), Install.
 ISO images go in `/DATA/NetBoot/isos`.
+
+## Signing in
+
+NetBoot is for the administrator only. With `WEBMAIL_URL` set, sign in with
+the user name **admin** and the WebMail admin password: one admin password
+for all your home apps. NetBoot asks WebMail whether it's right, and
+remembers a hash of it for 30 days, so it keeps working while WebMail is
+down. Without `WEBMAIL_URL`, NetBoot asks you to create its own admin
+password on the first visit.
 
 ## Starting a computer from the network
 
@@ -80,12 +91,13 @@ Details: [docs/windows.md](docs/windows.md).
 | `DATA_DIR` | `/data` | Settings and downloaded boot programs. |
 | `IPXE_BASE` | `https://boot.ipxe.org` | Where iPXE is downloaded from. |
 | `WIMBOOT_URL` | latest wimboot release | Where wimboot is downloaded from. |
-| `APP_NAME` | `Netherfield NetBoot` | Name in the header and boot menu. |
+| `APP_NAME` | `NetBoot` | Name in the header and boot menu. |
+| `WEBMAIL_URL` | *(empty)* | WebMail's address, to sign in with the WebMail admin password. Empty: NetBoot has its own. |
 
 ## Security notes
 
 - Run **one** network-boot server per network.
-- The web pages need the password you create on first visit. Keep port 8086 on your own network (or VPN); don't forward it from the internet.
+- The web pages need the admin's sign-in. Keep port 8086 on your own network (or VPN); don't forward it from the internet.
 - Boot files (the menu, kernels, ISOs) have to be readable **without** a password, because a starting computer can't sign in. They are refused to addresses outside private networks, but anyone on your network can download your images.
 - A saved Windows-share password is sent to computers that start Windows Setup; prefer typing it at the computer, or use a read-only account.
 
