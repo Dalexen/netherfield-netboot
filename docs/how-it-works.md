@@ -68,6 +68,7 @@ Ubuntu Desktop, more than the whole ISO. Installers that read from the server
 | --- | --- |
 | `/data/netherfield.json` | Settings, image list, activity log. |
 | `/data/signin.json` | Remembered sign-ins (hashes) and, without WebMail, the admin password hash. |
+| `/data/sessions.json` | Who is signed in, so a restart or update doesn't sign anyone out. Holds only a SHA-256 of each session id; sessions end after 12 hours without a visit. |
 | `/data/tftp/` | `undionly.kpxe`, `snponly.efi`, `ipxe.efi` (served by TFTP). Downloaded from boot.ipxe.org: `undionly.kpxe` from the top folder, the two UEFI programs from its `x86_64-efi/` folder. |
 | `/data/boot/` | `wimboot`, `memdisk` (served over HTTP). |
 | `/data/dnsmasq.conf` | Written by `lib/dhcp.js` on every start. |

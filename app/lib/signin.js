@@ -19,7 +19,9 @@
 //    its own. A wrong password reported by WebMail removes that copy.
 //  • With no WEBMAIL_URL set, the app runs fully on its own: the first visit
 //    asks for an admin password just for this app.
-// Sessions live in memory: restarting the app signs everyone out.
+// Sign-ins are kept in sessions.json, so restarting or updating the app
+// doesn't sign anyone out. The file holds only a SHA-256 of each session id,
+// so the file alone can't be turned back into a working cookie.
 // ============================================================================
 const crypto = require('crypto'); // random ids, scrypt, constant-time compare
 const fs = require('fs');         // the small signin.json file
@@ -78,7 +80,8 @@ const safeNext = (n) => (n && n.startsWith('/') && !n.startsWith('//') && !n.sta
 //   page(title, innerHtml)  wraps a small form in the app's sign-in page design
 function create({ appName, cookie, dataDir, webmailUrl = '', adminOnly = false, page }) {
   const file = path.join(dataDir, 'signin.json');
-  const sessions = new Map();   // session id → { username, displayName, admin, seen, csrf }
+  const sessionFile = path.join(dataDir, 'sessions.json');
+  const sessions = new Map();   // SHA-256 of a session id → { username, displayName, email, admin, seen }
   const tries = new Map();      // rate-limit key → [times of wrong passwords]
   const base = String(webmailUrl || '').trim().replace(/\/+$/, '');
   const mode = base ? 'webmail' : 'local';
@@ -177,9 +180,26 @@ function create({ appName, cookie, dataDir, webmailUrl = '', adminOnly = false, 
   }
 
   // ---- sessions ----
+  // The key a session is stored under: a SHA-256 of the id in the cookie.
+  const keyOf = (id) => crypto.createHash('sha256').update(String(id)).digest('base64url');
+  // Load the sessions saved before the last restart (skipping timed-out ones).
+  try {
+    const saved = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+    for (const [k, s] of Object.entries(saved)) if (s && Date.now() - s.seen < IDLE_MS) sessions.set(k, s);
+  } catch { /* no file yet */ }
+  let sessionsChanged = false;
+  function saveSessions() {
+    sessionsChanged = false;
+    try {
+      fs.mkdirSync(dataDir, { recursive: true });
+      fs.writeFileSync(sessionFile + '.tmp', JSON.stringify(Object.fromEntries(sessions)), { mode: 0o600 });
+      fs.renameSync(sessionFile + '.tmp', sessionFile);
+    } catch (e) { console.error('could not save sign-ins:', e.message); }
+  }
   function start(user) {
     const id = crypto.randomBytes(32).toString('base64url');
-    sessions.set(id, { ...user, seen: Date.now() });
+    sessions.set(keyOf(id), { ...user, seen: Date.now() });
+    saveSessions();
     // HttpOnly: page scripts can't read it. SameSite=Lax: sent when you follow a
     // link here (e.g. from the dashboard), but not with other sites' form posts.
     return `${cookie}=${id}; Path=/; HttpOnly; SameSite=Lax`;
@@ -187,18 +207,25 @@ function create({ appName, cookie, dataDir, webmailUrl = '', adminOnly = false, 
   // The signed-in person for this request, or null (and refreshes the idle timer).
   function current(req) {
     const id = parseCookies(req.headers.cookie)[cookie];
-    const s = id && sessions.get(id);
+    const k = id && keyOf(id);
+    const s = k && sessions.get(k);
     if (!s) return null;
-    if (Date.now() - s.seen > IDLE_MS) { sessions.delete(id); return null; }
+    if (Date.now() - s.seen > IDLE_MS) { sessions.delete(k); sessionsChanged = true; return null; }
     s.seen = Date.now();
+    sessionsChanged = true;     // saved within a minute (see below)
     return s;
   }
   function end(req) {
-    sessions.delete(parseCookies(req.headers.cookie)[cookie]);
+    const id = parseCookies(req.headers.cookie)[cookie];
+    if (id && sessions.delete(keyOf(id))) saveSessions();
     return `${cookie}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
   }
-  // Forget timed-out sessions every 10 minutes.
-  setInterval(() => { const now = Date.now(); for (const [id, s] of sessions) if (now - s.seen > IDLE_MS) sessions.delete(id); }, 10 * 60e3).unref();
+  // Every minute: forget timed-out sessions and save if anything changed.
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, s] of sessions) if (now - s.seen > IDLE_MS) { sessions.delete(k); sessionsChanged = true; }
+    if (sessionsChanged) saveSessions();
+  }, 60e3).unref();
 
   // ---- pages ----
   function setCookie(res, value) {
