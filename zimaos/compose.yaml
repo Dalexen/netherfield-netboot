@@ -28,11 +28,11 @@ services:
         apk add --no-cache syslinux >/dev/null 2>&1 || true
         # The version to install. Written out in full on each line below, because ZimaOS
         # expands "$" variables in this command a second time, which would blank them.
-        if [ "$$(cat /app/VERSION 2>/dev/null)" != "1.0.0" ]; then
-          echo "Installing Netherfield NetBoot 1.0.0"
+        if [ "$$(cat /app/VERSION 2>/dev/null)" != "1.0.1" ]; then
+          echo "Installing Netherfield NetBoot 1.0.1"
           rm -rf /tmp/nb && mkdir -p /tmp/nb
-          wget -qO- "https://github.com/Dalexen/netherfield-netboot/archive/refs/tags/v1.0.0.tar.gz" | tar xz -C /tmp/nb
-          rm -rf /app/* && cp -r /tmp/nb/*/app/. /app/ && echo "1.0.0" > /app/VERSION
+          wget -qO- "https://github.com/Dalexen/netherfield-netboot/archive/refs/tags/v1.0.1.tar.gz" | tar xz -C /tmp/nb
+          rm -rf /app/* && cp -r /tmp/nb/*/app/. /app/ && echo "1.0.1" > /app/VERSION
         fi
         exec node server.js
     environment:
