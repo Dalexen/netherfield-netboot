@@ -8,10 +8,7 @@
   const app = document.querySelector('.cl-app');
   const csrf = app ? app.dataset.csrf : '';   // the page's anti-forgery token
 
-  // Forms with data-confirm ask first.
-  for (const f of document.querySelectorAll('form[data-confirm]')) {
-    f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
-  }
+  // Forms with data-confirm ask first: dialog.js shows the question in the page.
 
   // "1.2 GB" / "340 MB"
   function size(n) {
@@ -33,7 +30,7 @@
 
     // Send one file. XMLHttpRequest (rather than fetch) reports upload progress.
     function upload(file) {
-      if (!/\.iso$/i.test(file.name)) { alert('Please choose an .iso file.'); return; }
+      if (!/\.iso$/i.test(file.name)) { window.ClassicDialog.alert('Please choose an .iso file.'); return; }
       drop.hidden = true;
       state.hidden = false;
       document.getElementById('uploadName').textContent = file.name;

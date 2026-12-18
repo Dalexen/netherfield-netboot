@@ -41,6 +41,7 @@ const STATIC = {
   '/classic.css': 'text/css; charset=utf-8',
   '/style.css': 'text/css; charset=utf-8',
   '/icons.js': 'text/javascript; charset=utf-8',
+  '/dialog.js': 'text/javascript; charset=utf-8',
   '/app.js': 'text/javascript; charset=utf-8',
   '/auth.js': 'text/javascript; charset=utf-8',
   '/icon.svg': 'image/svg+xml',

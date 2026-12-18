@@ -25,6 +25,7 @@ commented line by line.
 | `app/public/classic.css` | The shared "Classic Live" theme. |
 | `app/public/style.css` | NetBoot-only styles. |
 | `app/public/icons.js` | Same as `app/lib/icons.js`, for the browser. |
+| `app/public/dialog.js` | The shared "Are you sure?" and notice boxes, drawn inside the page in the classic look (the browser's own `confirm()` pop-ups don't show in some embedded browsers). Forms with `data-confirm` ask through it. |
 | `app/public/app.js` | Upload with progress, live status, confirm prompts. |
 | `app/public/auth.js` | Warns when "Retype password" doesn't match. |
 | `app/public/icon.svg` | The app icon. |

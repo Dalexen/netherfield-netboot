@@ -19,7 +19,7 @@ function brandHtml() {
 }
 
 // A whole HTML document.
-function page(title, body, { scripts = ['/app.js'] } = {}) {
+function page(title, body, { scripts = ['/dialog.js', '/app.js'] } = {}) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
