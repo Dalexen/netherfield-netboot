@@ -1,0 +1,5 @@
+data/
+library/
+docs/
+.git/
+*.md

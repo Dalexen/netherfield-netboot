@@ -1,0 +1,8 @@
+# Your settings, boot programs and ISO images never belong in the repository.
+data/
+library/
+*.env
+.env
+# Editor and OS clutter.
+.DS_Store
+node_modules/

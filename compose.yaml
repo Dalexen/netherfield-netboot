@@ -1,0 +1,28 @@
+# =============================================================================
+# Netherfield NetBoot with Docker Compose (Linux).
+#   docker compose up -d      then open http://<this server>:8086
+#
+# Network booting talks directly to the home network (DHCP and TFTP
+# broadcasts), so the container uses the host's network ("network_mode:
+# host"). That works on Linux; Docker Desktop for Mac/Windows can't do it.
+# =============================================================================
+services:
+  netherfield:
+    build: .
+    container_name: netherfield
+    restart: unless-stopped
+    network_mode: host            # needed for DHCP/TFTP on the home network
+    cap_add:
+      - NET_ADMIN                 # lets dnsmasq answer DHCP requests
+    environment:
+      TZ: UTC
+      # Uncomment if the address or network card is detected wrongly:
+      # SERVER_IP: 192.168.1.10
+      # INTERFACE: eth0
+      # "off" = answer TFTP only, if your router hands out the boot file itself:
+      # DHCP_MODE: proxy
+      # Shown on the pages so people know where to copy ISOs:
+      LIBRARY_HINT: ./library
+    volumes:
+      - ./data:/data              # settings and boot programs
+      - ./library:/library        # isos/ (your ISO images) and trees/ (extracted files)

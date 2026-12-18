@@ -1,0 +1,37 @@
+/* ===========================================================================
+   style.css — NetBoot-only styles. Everything else comes from classic.css,
+   the "Classic Live" theme shared with the sister apps.
+   =========================================================================== */
+
+/* Toolbar buttons that are forms (Check folder) sit inline like the others. */
+.cl-toolbar form { display: inline-flex; margin: 0; }
+.cl-tool { text-decoration: none; color: inherit; }
+
+/* The image list: icon column, busy cell with its bar and percentage. */
+.nb-images td:first-child { width: 22px; }
+.nb-busy .cl-progress { width: 130px; min-width: 0; }
+.nb-busy span { display: block; margin-top: 2px; }
+.nb-images td:nth-child(2) { width: 100%; }        /* the name column takes the spare width */
+.nb-error { color: var(--cl-bad); }
+
+/* Key/value tables on the image and settings pages. */
+.nb-details th { text-align: left; font-weight: normal; color: var(--cl-muted); width: 34%; vertical-align: top; background: none; }
+.nb-details td { vertical-align: top; }
+
+/* Buttons that are forms, side by side. */
+.nb-inline { display: inline; margin: 0 4px 0 0; }
+
+/* The generated iPXE commands and technical logs. */
+.nb-script { margin: 0; max-height: 360px; overflow: auto; padding: 8px; background: #f7f9fc; border: 1px solid var(--cl-line-soft);
+  font: 11px/1.45 Consolas, "Lucida Console", Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+
+/* Activity rows coloured by kind. */
+tr.nb-error td:last-child { color: var(--cl-bad); }
+tr.nb-warn td:last-child { color: var(--cl-warn); }
+tr.nb-ok td:last-child { color: var(--cl-ok); }
+
+/* The collapsible technical log box. */
+details.nb-raw > summary { cursor: pointer; list-style: revert; }
+
+/* Upload box. */
+#uploadState .cl-progress { margin: 6px 0; }

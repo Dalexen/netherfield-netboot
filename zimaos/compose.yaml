@@ -1,0 +1,70 @@
+# =============================================================================
+# Netherfield NetBoot for ZimaOS / CasaOS.
+# In the dashboard: App Store › Custom install (the "+" button) › Import, paste
+# this file, Install. The app downloads its own code from GitHub the first
+# time it starts.
+#   Settings and boot programs:  /DATA/AppData/netherfield
+#   ISO images:                  /DATA/NetBoot/isos   (copy ISOs here, or upload them in the app)
+#   Extracted files:             /DATA/NetBoot/trees  (share /DATA/NetBoot for Windows installs)
+# =============================================================================
+name: netherfield
+services:
+  netherfield:
+    container_name: netherfield
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    network_mode: host            # network booting needs the home network directly
+    cap_add:
+      - NET_ADMIN                 # lets dnsmasq answer DHCP requests
+    # Install the helper programs, install (or update) the app code from the
+    # GitHub release, then start it.
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        apk add --no-cache dnsmasq 7zip >/dev/null
+        apk add --no-cache syslinux >/dev/null 2>&1 || true
+        # The version to install. Written out in full on each line below, because ZimaOS
+        # expands "$" variables in this command a second time, which would blank them.
+        if [ "$$(cat /app/VERSION 2>/dev/null)" != "1.0.0" ]; then
+          echo "Installing Netherfield NetBoot 1.0.0"
+          rm -rf /tmp/nb && mkdir -p /tmp/nb
+          wget -qO- "https://github.com/Dalexen/netherfield-netboot/archive/refs/tags/v1.0.0.tar.gz" | tar xz -C /tmp/nb
+          rm -rf /app/* && cp -r /tmp/nb/*/app/. /app/ && echo "1.0.0" > /app/VERSION
+        fi
+        exec node server.js
+    environment:
+      TZ: UTC
+      LIBRARY_HINT: /DATA/NetBoot
+      # SERVER_IP: 192.168.1.10   # uncomment if the address is detected wrongly
+    volumes:
+      - type: bind
+        source: /DATA/AppData/netherfield/app
+        target: /app
+      - type: bind
+        source: /DATA/AppData/netherfield/data
+        target: /data
+      - type: bind
+        source: /DATA/NetBoot
+        target: /library
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: netherfield
+  author: Netherfield NetBoot contributors
+  developer: Netherfield NetBoot contributors
+  category: Utilities
+  title:
+    en_us: Netherfield NetBoot
+  tagline:
+    en_us: Install operating systems over the network from ISO images
+  description:
+    en_us: Upload ISO images and start any computer on your network from them, no USB stick needed. Windows, Ubuntu, Fedora, Arch, Debian live and more.
+  icon: https://raw.githubusercontent.com/Dalexen/netherfield-netboot/main/app/public/icon.svg
+  scheme: http
+  port_map: "8086"
+  index: /

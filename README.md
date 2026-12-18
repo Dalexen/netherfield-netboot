@@ -1,0 +1,100 @@
+# Netherfield NetBoot
+
+Install operating systems over your home network, **without a USB stick**.
+Upload ISO images in a web page; any computer on the same network can then
+start from the network and pick one from a menu.
+
+- **Add ISOs three ways:** upload in the browser (with a progress bar), give a download link, or copy files into a shared folder.
+- **Knows the common installers** and starts them the reliable way: Windows 7–11 and Server, Ubuntu and its family (Mint, Pop!_OS, Kubuntu…), Debian live, Kali, Clonezilla, GParted, Fedora, Rocky, Alma, CentOS Stream, Arch, Alpine, openSUSE. Anything else is offered as a network disk.
+- **Works beside your router.** It answers only the "network boot" part of the request ("proxy DHCP"), so you don't change any router settings and it never hands out addresses.
+- **BIOS and UEFI** computers, 64-bit x86.
+- Optional **netboot.xyz** entry for installers straight from the internet.
+- A classic late-2000s look (the "Classic Live" theme shared with [Pemberley WebMail](https://github.com/Dalexen/pemberley-webmail)).
+- Plain Node.js with no npm packages; every line is commented.
+
+## How it works
+
+```
+ computer starts from network ──► "who can boot me?" (DHCP broadcast)
+        │  router: "here's your address"         NetBoot (dnsmasq, proxy): "get iPXE from me"
+        ▼
+ downloads iPXE (TFTP) ──► asks again ──► NetBoot: "load http://server:8086/boot.ipxe"
+        ▼
+ shows the menu ──► you pick "Ubuntu 24.04"
+        ▼
+ downloads the kernel and start-up files (HTTP) ──► the installer fetches the rest over HTTP
+```
+
+For Windows, [wimboot](https://ipxe.org/wimboot) starts Windows Setup, and a
+small script connects Setup to a shared folder that holds the installation
+files. More in [docs/how-it-works.md](docs/how-it-works.md).
+
+## What you need
+
+- A Linux server with Docker (a home server, NAS, ZimaOS/CasaOS box, Raspberry Pi…), **wired** to your home network.
+- Computers to install on, also **wired** (network booting doesn't work over Wi-Fi).
+- Enough disk space for your ISOs (and, for Windows and some installers, room for their extracted files too).
+
+## Install with Docker Compose
+
+```bash
+git clone https://github.com/Dalexen/netherfield-netboot.git
+cd netherfield-netboot
+docker compose up -d
+```
+
+Open `http://<server>:8086`, create a password, and add an image.
+
+## Install on ZimaOS or CasaOS
+
+App Store › Custom install › **Import**, paste [zimaos/compose.yaml](zimaos/compose.yaml), Install.
+ISO images go in `/DATA/NetBoot/isos`.
+
+## Starting a computer from the network
+
+Turn it on and press its boot-menu key (F12 on most Dell, Lenovo and Acer;
+F9 on HP; F8 on ASUS; F11 on MSI), then choose the **network / PXE / IPv4**
+entry. The **How to boot** page in the app has more, including what to do
+about Secure Boot. See also [docs/booting.md](docs/booting.md).
+
+## Windows installs
+
+Windows Setup reads its files from a shared folder:
+
+1. Share the library folder (on ZimaOS: `/DATA/NetBoot`) on your network, read-only if you can.
+2. In **Settings › Windows installs**, enter its address (e.g. `\\192.168.1.10\NetBoot`) and a user name.
+   Leave the password empty to type it on the computer when Setup asks, or save one for an account that can only read that folder.
+
+Details: [docs/windows.md](docs/windows.md).
+
+## Settings (environment variables)
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `SERVER_IP` | detected | The address computers download from. Set it if detection picks the wrong network card. |
+| `INTERFACE` | detected | The network card to answer boot requests on. |
+| `DHCP_MODE` | `proxy` | `proxy` works beside any router. `off` answers TFTP only, for routers you've set to hand out `undionly.kpxe` / `snponly.efi` themselves. |
+| `WEB_PORT` | `8086` | Port of the pages and boot files. |
+| `LIBRARY_DIR` | `/library` | Where `isos/` and `trees/` are, inside the container. |
+| `LIBRARY_HINT` | *(empty)* | The same folder as seen on the host, shown on the pages. |
+| `DATA_DIR` | `/data` | Settings and downloaded boot programs. |
+| `IPXE_BASE` | `https://boot.ipxe.org` | Where iPXE is downloaded from. |
+| `WIMBOOT_URL` | latest wimboot release | Where wimboot is downloaded from. |
+| `APP_NAME` | `Netherfield NetBoot` | Name in the header and boot menu. |
+
+## Security notes
+
+- Run **one** network-boot server per network.
+- The web pages need the password you create on first visit. Keep port 8086 on your own network (or VPN); don't forward it from the internet.
+- Boot files (the menu, kernels, ISOs) have to be readable **without** a password, because a starting computer can't sign in. They are refused to addresses outside private networks, but anyone on your network can download your images.
+- A saved Windows-share password is sent to computers that start Windows Setup; prefer typing it at the computer, or use a read-only account.
+
+## Files
+
+[docs/files.md](docs/files.md) explains every file.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The boot programs it downloads at first start are separate projects:
+[iPXE](https://ipxe.org) and [wimboot](https://github.com/ipxe/wimboot) (GPL-2.0), and, installed in the container,
+[dnsmasq](https://thekelleys.org.uk/dnsmasq/doc.html) (GPL), [7-Zip](https://7-zip.org) (LGPL) and SYSLINUX memdisk (GPL).
