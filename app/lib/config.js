@@ -37,6 +37,7 @@ module.exports = {
   // WebMail's address, for signing in with the WebMail admin password (e.g.
   // http://192.168.12.147:8085). Empty = NetBoot has its own admin password.
   WEBMAIL_URL: env('WEBMAIL_URL', ''),
+  ACCOUNTS_URL: env('ACCOUNTS_URL', ''),                    // the Accounts app's address, for signing in with home accounts (checked before WEBMAIL_URL)
   DATA_DIR: env('DATA_DIR', '/data'),                    // settings, boot programs, dnsmasq files
   LIBRARY_DIR: env('LIBRARY_DIR', '/library'),           // isos/ (the images) and trees/ (files taken out of them)
   LIBRARY_HINT: env('LIBRARY_HINT', ''),                 // where that folder is on the host, shown in the pages (e.g. /DATA/NetBoot)

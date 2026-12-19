@@ -78,6 +78,15 @@ Windows Setup reads its files from a shared folder:
 
 Details: [docs/windows.md](docs/windows.md).
 
+## Home accounts
+
+With the [Accounts](https://github.com/Dalexen/gracechurch-accounts) app, set `ACCOUNTS_URL` to its
+address (for example `http://192.168.1.20:8094`) and press **Allow** next to NetBoot on
+Accounts' Apps page. People then sign in with their home account, and Accounts decides who
+may use NetBoot (administrators only). NetBoot keeps a scrambled copy of the list, so
+sign-ins keep working while Accounts is off. Without `ACCOUNTS_URL`, NetBoot works as
+described above.
+
 ## Settings (environment variables)
 
 | Variable | Default | What it does |
@@ -92,6 +101,7 @@ Details: [docs/windows.md](docs/windows.md).
 | `IPXE_BASE` | `https://boot.ipxe.org` | Where iPXE is downloaded from. |
 | `WIMBOOT_URL` | latest wimboot release | Where wimboot is downloaded from. |
 | `APP_NAME` | `NetBoot` | Name in the header and boot menu. |
+| `ACCOUNTS_URL` | (none) | The Accounts app's address, to sign in with home accounts (checked before `WEBMAIL_URL`). |
 | `WEBMAIL_URL` | *(empty)* | WebMail's address, to sign in with the WebMail admin password. Empty: NetBoot has its own. |
 
 ## Security notes
