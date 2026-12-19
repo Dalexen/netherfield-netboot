@@ -33,6 +33,15 @@ const auth = signin.create({
   appName: config.APP_NAME, cookie: 'nb_session', dataDir: config.DATA_DIR,
   webmailUrl: config.WEBMAIL_URL, accountsUrl: config.ACCOUNTS_URL, appId: 'netboot', adminOnly: true,
   page: (title, inner) => views.signinPage(title, inner),
+  // The first-use screens when NetBoot runs on its own (see lib/signin.js).
+  welcome: {
+    about: 'Start the computers on your network from ISO files kept on this server (network booting), with a boot menu you choose from.',
+    next: [
+      { href: '/add', label: 'Add an image', text: 'upload an ISO or fetch one from the internet' },
+      { href: '/help', label: 'How to boot', text: 'set up the router or the computer to boot from the network' },
+      { href: '/settings', label: 'Settings', text: 'the network this server answers on' },
+    ],
+  },
 });
 
 // ---------- Static files (theme, scripts, icon) ----------

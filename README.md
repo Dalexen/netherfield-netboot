@@ -115,6 +115,21 @@ described above.
 
 [docs/files.md](docs/files.md) explains every file.
 
+## The other home apps
+
+**On its own.** Without `ACCOUNTS_URL` or `WEBMAIL_URL`, NetBoot needs
+nothing else: the first visit shows a welcome screen that says what it
+does, and offers two ways to start: choose a password for its
+administrator (then a short list of where to start), or type the address of
+your Accounts app to sign in with home accounts.
+
+**With Accounts.** People added in Accounts with a one-time password choose
+their own password right on NetBoot's sign-in page, at their first sign-in.
+
+NetBoot shares the "Classic Live" look and the home accounts with [Pemberley WebMail](https://github.com/Dalexen/pemberley-webmail), [Gracechurch Accounts](https://github.com/Dalexen/gracechurch-accounts), [Rosings Arcade](https://github.com/Dalexen/rosings-arcade), [Longbourn Podcasts](https://github.com/Dalexen/longbourn-podcasts), [Lambton Wiki](https://github.com/Dalexen/lambton-wiki), [Meryton Network](https://github.com/Dalexen/meryton-network), [Hunsford Backups](https://github.com/Dalexen/hunsford-backups) and [Kympton Virtual Machines](https://github.com/Dalexen/kympton-vms).
+Your own apps can sign people in with the same accounts through the
+[Accounts API](https://github.com/Dalexen/gracechurch-accounts-api).
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The boot programs it downloads at first start are separate projects:
