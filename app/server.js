@@ -30,6 +30,7 @@ const signin = require('./lib/signin');
 const { html, json, send, redirect, esc } = util;
 // Sign-in with your WebMail account (admin only: NetBoot controls network booting).
 const auth = signin.create({
+  updates: { repo: 'Dalexen/netherfield-netboot' },
   appName: config.APP_NAME, cookie: 'nb_session', dataDir: config.DATA_DIR,
   webmailUrl: config.WEBMAIL_URL, accountsUrl: config.ACCOUNTS_URL, appId: 'netboot', adminOnly: true,
   page: (title, inner) => views.signinPage(title, inner),

@@ -13,6 +13,13 @@ start from the network and pick one from a menu.
 - A classic late-2000s look (the "Classic Live" theme shared with [WebMail](https://github.com/Dalexen/pemberley-webmail), [Arcade](https://github.com/Dalexen/rosings-arcade), [Podcasts](https://github.com/Dalexen/longbourn-podcasts), [Wiki](https://github.com/Dalexen/lambton-wiki) and [Network](https://github.com/Dalexen/meryton-network)).
 - Plain Node.js with no npm packages; every line is commented.
 
+
+## What's new in 1.3.0
+
+- **Updates itself**: an Updates page for administrators checks GitHub for new releases, installs one with a click, and can install them by itself at night (3–5 a.m.).
+- **Remember this computer**: a box on the sign-in page keeps you signed in on that device for 30 days.
+- Signs in with home accounts automatically when the Accounts app is on the same server.
+
 ## How it works
 
 ```

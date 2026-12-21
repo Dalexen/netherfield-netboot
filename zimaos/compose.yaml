@@ -28,11 +28,13 @@ services:
         apk add --no-cache syslinux >/dev/null 2>&1 || true
         # The version to install. Written out in full on each line below, because ZimaOS
         # expands "$" variables in this command a second time, which would blank them.
-        if [ "$$(cat /app/VERSION 2>/dev/null)" != "1.2.0" ]; then
-          echo "Installing NetBoot 1.2.0"
+        # Installed when the app has no version or an older one: a newer release
+        # installed from the app's Updates page is kept.
+        if [ ! -s /app/VERSION ] || node -e 'const c=require("fs").readFileSync("/app/VERSION","utf8").trim().split(/[.-]/).map(Number),w=[1,3,0];for(let i=0;i<3;i++){if((c[i]||0)!==w[i])process.exit((c[i]||0)<w[i]?0:1)}process.exit(1)'; then
+          echo "Installing NetBoot 1.3.0"
           rm -rf /tmp/nb && mkdir -p /tmp/nb
-          wget -qO- "https://github.com/Dalexen/netherfield-netboot/archive/refs/tags/v1.2.0.tar.gz" | tar xz -C /tmp/nb
-          rm -rf /app/* && cp -r /tmp/nb/*/app/. /app/ && echo "1.2.0" > /app/VERSION
+          wget -qO- "https://github.com/Dalexen/netherfield-netboot/archive/refs/tags/v1.3.0.tar.gz" | tar xz -C /tmp/nb
+          rm -rf /app/* && cp -r /tmp/nb/*/app/. /app/ && echo "1.3.0" > /app/VERSION
         fi
         exec node server.js
     environment:
